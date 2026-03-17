@@ -10,12 +10,12 @@ use Illuminate\Http\Request;
 class VerifyEmailController extends Controller
 {
     public function verify(Request $request, $id, $hash){
-        $user = User::where('id', $id);
+        $user = User::findOrFail( $id);
 
         if(!hash_equals((string) $hash, sha1($user->email))){
             return Response()->json([
                 'message'=>'Invalid Verification Link.'
-            ], 403);
+            ], 400);
         }
         if($user->hasVerifiedEmail()){
             return Response()->json([
@@ -28,6 +28,6 @@ class VerifyEmailController extends Controller
 
         $user->is_active = 1;
         $user->save();
-        return Response()->json('Email Verified Successfully!');
+        return Response()->json(['message' => 'Email Verified Successfully!']);
     }
 }

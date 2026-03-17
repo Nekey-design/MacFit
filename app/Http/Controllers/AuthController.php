@@ -3,22 +3,29 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Mail\OtpMail;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\UserOtp;
 use App\Notifications\VerifyEmailNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
-use League\Config\Exception\ValidationException;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
     public function register(Request $request){
         $validated = $request->validate([
-            'name'=>'required|string|max:40',
-            'email'=>'required|email|unique:users,email',
-            'password'=>'required|string|min:4|max:15|confirmed',
-            'user_image'=>'nullable|image|mimes:jpeg,png,jpg'
+            'user_image'=>'nullable|image|mimes:jpeg,png,jpg',
+            'role_id'=>'required|integer|exists:roles,id',
+            'phoneNumber'=>'nullable|string',
+            'gender'=>'nullable|string',
+            'dob'=>'nullable|string',
+            'gymLocation'=>'nullable|string'
+
         ]);
 
           if($request->role_id){
@@ -33,8 +40,14 @@ class AuthController extends Controller
         $user = new User();
         $user->name = $validated['name'];
         $user->email = $validated['email'];
-        $user->role_id = $role_id;
+        $user->role_id = $validated['role_id'];
         $user->password = Hash::make($validated['password']);
+        $user->phoneNumber = $validated['phoneNumber'];
+        $user->gender = $validated['gender'];
+        $user->dob = $validated['dob'];
+        $user->gym_location = $validated['gymLocation'];
+        $user->is_active = true; //to delete later
+        
 
         if($request->hasfile('user_image')){
             $filename = $request->file('user_image')->store('users', 'public');
@@ -47,21 +60,20 @@ class AuthController extends Controller
 
        try{
            $user->save();
-             $signedUrl = URL::temporarySignedRoute(
-        'verification.verify',
-        now()->addMinutes(60),
-        [
-            'id'=>$user->id,
-            'hash'=>sha1($user->email)
-        ]
-    );
+            // $signedUrl = URL::temporarySignedRoute(
+           // 'verification.verify',
+            //now()->addMinutes(60),
+            //[
+              //  'id' => $user->id,
+              //  'hash' => hash('sha1', $user->user->email),
+           // ]
+       // );
 
-    $user->notify(new VerifyEmailNotification($signedUrl));
-
+        //$user->notify(new VerifyEmailNotification($signedUrl));
     return response()->json([
         'message'=>'Verification Email resent successfully.'
     ], 200);
-           return response()->json($user);
+           
 
        }
        catch(\Exception $exception){
@@ -91,19 +103,36 @@ class AuthController extends Controller
         ], 403);
      }
 
-        $token = $user->createToken("auth-token")->plainTextToken;
+    // $otp = rand(100000, 999999);
+      //$expiresAt = now()->addMinutes(5);
 
-        return response()->json([
-            'token'=>$token,
-            'message'=>'Login Successful!',
-            'user'=>$user,
-            'abilities'=>$user->abilities(),
-        ], 201);
+      //UserOtp::updateOrCreate([
+       // 'user_id'=>$user->id,
+       // 'otp'=>$otp,
+       // 'expires_at'=>$expiresAt
+      //]);
+
+     // Mail::to($user->email)->send(new OtpMail($otp));
+
+        
+        //return response()->json([
+       // 'message'=>'Verification Email resent successfully.'
+ //   ], 200);
+
+    $token = $user->createToken('auth-token')->plainTextToken;
+            return response()->json([
+                'message'=>'Registration Successful!',
+                'user'=>$user,
+                'token'=>$token,
+            ], 201);
     }
  public function logout(Request $request){
     $request->user()->currentAccessToken()->delete();
     return response()->json('Logout Succcessful.');
  }
+    public function userInfo(){
+        return response()->json(Auth::user());
+    }
         
  }
  

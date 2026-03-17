@@ -13,11 +13,11 @@ return new class extends Migration
     {
         Schema::create('subscriptions', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger(column:'user_id');
-            $table->unsignedBigInteger(column:'bundle_id');
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('bundle_id');
 
-            $table->foreign(columns: 'user_id')->references(columns: 'id')->on(table: 'users');
-            $table->foreign(columns: 'bundle_id')->references(columns: 'id')->on(table: 'bundles');
+            $table->foreign( 'user_id')->references('id')->on( 'users');
+            $table->foreign('bundle_id')->references( 'id')->on('bundles');
 
             $table->timestamps();
         });

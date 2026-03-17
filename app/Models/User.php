@@ -22,10 +22,13 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-
         'is_active',
         'user_image',
-        'role_id'
+        'role_id',
+        'phoneNumber',
+        'gymLocation',
+        'gender',
+        'dob',
     ];
 
     /**
@@ -52,14 +55,9 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class);
       }
 
-      public function abilities(){
-        return [
-            'admin' =>$this->role->id === 1,
-            'trainer' =>$this->role->id === 2,
-            'user' =>$this->role->id === 3,
-            'staff' =>$this->role->id === 4,
-
-        ];
+      public function isAdmin(){
+    
+             return $this->role_id === 1;
+            
       }
-
 }

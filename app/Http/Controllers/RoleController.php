@@ -9,7 +9,12 @@ use Illuminate\Http\Request;
 class RoleController extends Controller
 
 { 
-    public function createRole(Request $request){
+
+public function _construct(){
+    $this->authorizeResource(Role::class, 'role');
+}
+
+   public function createRole(Request $request){
         $validated = $request->validate([
             'name'=>'required|string|unique:roles,name',
             'description'=>'nullable|string|max:1000',
@@ -22,6 +27,7 @@ class RoleController extends Controller
         try{
             $role->save();
             return response ()->json($role);
+        
         }
         catch(\Exception $exception){
             return response()->json([
@@ -42,7 +48,6 @@ class RoleController extends Controller
             return response()->json([
                 'error'=>'Failed to fetch Roles',
                 'message'=>$exception->getMessage()
-
             ]);
         }
     }

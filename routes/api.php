@@ -11,15 +11,18 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\UserOtpController;
 use App\Http\Controllers\VerifyEmailController;
+use App\Http\Controllers\UserController;
 use App\Models\Equipment;
 use App\Models\Subscription;
 use Psy\Command\BufferCommand;
   //Public Routes
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
-//Email Verification
-Route::get('/email/verify/{id}/hash', [VerifyEmailController::class, 'Verify'])
+Route::post('/verifyOtp', [UserOtpController::class, 'verifyOtp']);
+
+Route::get('/email/verify/{id}/{hash}', [VerifyEmailController::class, 'Verify'])
      ->name('verification.verify')
      ->middleware(['signed', 'throttle:6,1']);
      
@@ -29,6 +32,8 @@ Route::get('/email/verify/{id}/hash', [VerifyEmailController::class, 'Verify'])
 
  //Protected Routes
 Route::middleware('auth:sanctum')->group (function (){
+
+Route::post('/userInfo', [AuthController::class, 'userInfo']);
 
 Route::post('/logout', [AuthController::class, 'logout']);
 
@@ -73,4 +78,5 @@ Route::post('/updateSubscription/{id}', [SubscriptionController::class, 'updateS
 Route::delete('/deleteSubscription/{id}', [SubscriptionController::class, 'deleteSubscription']);
 
 
+Route::resource('users', UserController::class);
 });
